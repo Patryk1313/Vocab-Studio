@@ -1,0 +1,530 @@
+<!doctype html>
+<html lang="pl">
+    <head>
+        <meta charset="UTF-8" />
+        <title>Contextly AI - Vocab Lab</title>
+        <style>
+            :root {
+                --bg: #f7f7f2;
+                --surface: #ffffff;
+                --surface-muted: #f1f0e8;
+                --border: #d9d4c7;
+                --text: #1f2933;
+                --text-soft: #6b7280;
+                --accent: #1f2933;
+                --accent-soft: #ece7da;
+                --success: #2f6b3b;
+                --error: #b84242;
+            }
+            body {
+                font-family: "Segoe UI", sans-serif;
+                background: linear-gradient(180deg, #fcfbf7 0%, #f3f1e8 100%);
+                color: var(--text);
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                padding: 32px 20px;
+                min-height: 100vh;
+                margin: 0;
+            }
+            .container {
+                max-width: 720px;
+                width: 100%;
+                background: rgba(255, 255, 255, 0.92);
+                padding: 40px 36px;
+                border-radius: 24px;
+                box-shadow: 0 18px 40px rgba(31, 41, 51, 0.08);
+                border: 1px solid rgba(217, 212, 199, 0.9);
+                margin: auto;
+                backdrop-filter: blur(12px);
+            }
+            h1 {
+                text-align: center;
+                color: var(--accent);
+                margin-top: 0;
+                margin-bottom: 8px;
+                font-size: 2.3rem;
+                font-weight: 600;
+                letter-spacing: -0.03em;
+            }
+            .story-box {
+                background: var(--surface-muted);
+                padding: 25px;
+                border-radius: 18px;
+                margin: 28px 0 20px;
+                min-height: 96px;
+                line-height: 1.6;
+                font-size: 1.1rem;
+                border: 1px solid var(--border);
+            }
+            .inline-gap {
+                width: 132px;
+                max-width: 100%;
+                margin: 0 6px;
+                padding: 8px 10px;
+                border-radius: 10px;
+                border: 1px solid #b8b09d;
+                background: #fffdf8;
+                color: var(--text);
+                font: inherit;
+                vertical-align: middle;
+            }
+            .inline-gap::placeholder {
+                color: #a8a29a;
+            }
+            .loading {
+                color: var(--text-soft);
+                font-style: italic;
+                display: block;
+                text-align: center;
+            }
+            .word-row {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 15px;
+                margin-bottom: 12px;
+                align-items: center;
+                background: var(--surface);
+                padding: 16px 18px;
+                border-radius: 16px;
+                border: 1px solid var(--border);
+            }
+            input {
+                padding: 12px 14px;
+                border-radius: 12px;
+                border: 1px solid var(--border);
+                background: #fffdf8;
+                color: var(--text);
+                outline: none;
+                transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+                font-size: 0.98rem;
+            }
+            input:focus {
+                border-color: #8f8772;
+                background: var(--surface);
+                box-shadow: 0 0 0 4px rgba(236, 231, 218, 0.9);
+            }
+            button {
+                width: 100%;
+                padding: 16px;
+                border: 1px solid var(--accent);
+                border-radius: 999px;
+                background: var(--accent);
+                color: #fffdf8;
+                font-weight: 600;
+                cursor: pointer;
+                font-size: 1rem;
+                letter-spacing: 0.01em;
+                transition: transform 0.2s, box-shadow 0.2s, background 0.2s;
+                margin-top: 18px;
+                box-shadow: 0 10px 24px rgba(31, 41, 51, 0.12);
+            }
+            button:hover {
+                background: #37414d;
+                transform: translateY(-1px);
+            }
+            button:disabled {
+                background: #b7b0a3;
+                border-color: #b7b0a3;
+                cursor: not-allowed;
+                transform: none;
+                box-shadow: none;
+            }
+            .feedback {
+                text-align: center;
+                margin-top: 20px;
+                font-weight: bold;
+                min-height: 24px;
+                font-size: 1.1rem;
+            }
+            .correct {
+                color: var(--success);
+            }
+            .wrong {
+                color: var(--error);
+            }
+            .hint {
+                font-size: 0.8rem;
+                color: var(--text-soft);
+                margin-top: 4px;
+                display: block;
+            }
+            .actions {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 12px;
+                margin-top: 18px;
+            }
+            .actions button {
+                margin-top: 0;
+            }
+            .secondary-btn {
+                background: var(--surface);
+                color: var(--accent);
+                box-shadow: none;
+            }
+            .secondary-btn:hover {
+                background: var(--accent-soft);
+            }
+            .subtitle {
+                text-align: center;
+                color: var(--text-soft);
+                margin: 0;
+                font-size: 1rem;
+            }
+            .modal {
+                position: fixed;
+                inset: 0;
+                display: none;
+                align-items: center;
+                justify-content: center;
+                padding: 20px;
+                background: rgba(31, 41, 51, 0.35);
+                backdrop-filter: blur(6px);
+            }
+            .modal.is-open {
+                display: flex;
+            }
+            .modal-card {
+                width: min(560px, 100%);
+                max-height: 80vh;
+                overflow: auto;
+                background: var(--surface);
+                border: 1px solid var(--border);
+                border-radius: 24px;
+                padding: 24px;
+                box-shadow: 0 22px 50px rgba(31, 41, 51, 0.14);
+            }
+            .modal-header {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 16px;
+                margin-bottom: 18px;
+            }
+            .modal-title {
+                margin: 0;
+                font-size: 1.35rem;
+            }
+            .close-btn {
+                width: auto;
+                min-width: 48px;
+                padding: 10px 14px;
+                margin: 0;
+                border-radius: 12px;
+                background: var(--surface-muted);
+                color: var(--accent);
+                box-shadow: none;
+            }
+            .close-btn:hover {
+                background: var(--accent-soft);
+            }
+            .word-list {
+                display: grid;
+                gap: 10px;
+            }
+            .word-item {
+                display: flex;
+                justify-content: space-between;
+                gap: 16px;
+                padding: 12px 14px;
+                background: #fffdf8;
+                border: 1px solid var(--border);
+                border-radius: 14px;
+            }
+            .word-item strong {
+                font-weight: 600;
+            }
+            .word-item span {
+                color: var(--text-soft);
+                text-align: right;
+            }
+
+            @media (max-width: 640px) {
+                body {
+                    padding: 16px;
+                    align-items: stretch;
+                }
+                .container {
+                    padding: 28px 20px;
+                    border-radius: 20px;
+                }
+                .word-row {
+                    grid-template-columns: 1fr;
+                }
+                .actions {
+                    grid-template-columns: 1fr;
+                }
+                h1 {
+                    font-size: 1.9rem;
+                }
+                .word-item {
+                    flex-direction: column;
+                    gap: 6px;
+                }
+                .word-item span {
+                    text-align: left;
+                }
+            }
+        </style>
+    </head>
+    <body>
+        <div class="container">
+            <h1>Vocab Studio</h1>
+            <p class="subtitle">Uzupełniaj słowa w krótkich historiach i ucz się ich w kontekście</p>
+
+            <div id="story" class="story-box">
+                Kliknij przycisk poniżej, aby wygenerować nową historię z Twoimi
+                słówkami.
+            </div>
+
+            <div id="inputs"></div>
+
+            <div class="actions">
+                <button id="mainBtn">Generuj historię</button>
+                <button id="wordsBtn" class="secondary-btn" type="button">
+                    Pokaż słówka
+                </button>
+            </div>
+            <div id="feedback" class="feedback"></div>
+        </div>
+
+        <div id="wordsModal" class="modal" aria-hidden="true">
+            <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="wordsModalTitle">
+                <div class="modal-header">
+                    <h2 id="wordsModalTitle" class="modal-title">Słówka</h2>
+                    <button id="closeWordsBtn" class="close-btn" type="button">Zamknij</button>
+                </div>
+                <div id="wordsList" class="word-list"></div>
+            </div>
+        </div>
+
+        <script type="module">
+            import { GoogleGenAI } from "https://esm.run/@google/genai";
+
+            // --- KONFIGURACJA ---
+            const MODEL_NAME = "gemini-2.5-flash";
+            const API_KEY_STORAGE_KEY = "vocab-studio-gemini-api-key";
+
+            const vocabulary = [
+                { eng: "maintain", pl: "utrzymać" },
+                { eng: "issue", pl: "problem" },
+                { eng: "confidentiality", pl: "poufność" },
+                { eng: "seniority", pl: "staż pracy" },
+                { eng: "arranged", pl: "ułożony" },
+                { eng: "gourmet", pl: "wykwintny" },
+                { eng: "competition", pl: "konkurencja" },
+                { eng: "receive", pl: "otrzymać" },
+                { eng: "accomplishment", pl: "realizacja" },
+                { eng: "conduct", pl: "prowadzić" },
+                { eng: "emphasis", pl: "nacisk" },
+                { eng: "engage", pl: "angażować się" },
+                { eng: "faculty", pl: "kadra" },
+                { eng: "prominent", pl: "ważny" },
+                { eng: "achieve", pl: "osiągnąć" },
+                { eng: "stark choice", pl: "trudny wybór" },
+                { eng: "particular", pl: "konkretny" },
+                { eng: "forecast", pl: "prognoza" },
+                { eng: "pleasure", pl: "przyjemność" },
+                { eng: "lack", pl: "brak" },
+                { eng: "indifference", pl: "obojętność" },
+                { eng: "accuse", pl: "oskarżać" },
+                { eng: "become", pl: "stać się" },
+                { eng: "endorse", pl: "wspierać" },
+                { eng: "direct", pl: "bezpośredni" },
+                { eng: "convey", pl: "przekazać" },
+                { eng: "withdraw", pl: "wycofać" },
+                { eng: "capture", pl: "uchwycić" },
+                { eng: "differentiate", pl: "odróżnić" },
+                { eng: "devote", pl: "poświęcić" },
+                { eng: "unmissable", pl: "nie do przegapienia" },
+                { eng: "broadcasting", pl: "nadawanie" },
+                { eng: "intangible", pl: "niematerialny" },
+                { eng: "thought", pl: "myśl" },
+                { eng: "through", pl: "przez" },
+                { eng: "threat", pl: "zagrożenie" },
+                { eng: "tackle", pl: "rozwiązać" },
+            ];
+
+            let currentWords = [];
+            let gameState = "START";
+            const gapTokens = ["[LUKA1]", "[LUKA2]", "[LUKA3]"];
+
+            function getApiKey() {
+                const savedApiKey = localStorage
+                    .getItem(API_KEY_STORAGE_KEY)
+                    ?.trim();
+
+                if (savedApiKey) {
+                    return savedApiKey;
+                }
+
+                const providedApiKey = window
+                    .prompt("Wklej swój klucz Gemini API:", "")
+                    ?.trim();
+
+                if (providedApiKey) {
+                    localStorage.setItem(API_KEY_STORAGE_KEY, providedApiKey);
+                    return providedApiKey;
+                }
+
+                return "";
+            }
+
+            function escapeHtml(value) {
+                return value
+                    .replaceAll("&", "&amp;")
+                    .replaceAll("<", "&lt;")
+                    .replaceAll(">", "&gt;")
+                    .replaceAll('"', "&quot;")
+                    .replaceAll("'", "&#39;");
+            }
+
+            function renderStoryWithInputs(storyText) {
+                const safeStory = escapeHtml(storyText).replaceAll("\n", "<br>");
+
+                return gapTokens.reduce((story, token, index) => {
+                    const hint = currentWords[index]?.pl ?? "słówko";
+                    const inputMarkup = `<input type="text" id="ans-${index}" class="inline-gap" placeholder="............." aria-label="Luka ${index + 1}" title="Znaczenie: ${escapeHtml(hint)}">`;
+
+                    return story.replaceAll(token, inputMarkup);
+                }, safeStory);
+            }
+
+            function renderWordsList() {
+                const wordsList = document.getElementById("wordsList");
+                const wordsToShow = currentWords.length > 0 ? currentWords : vocabulary;
+
+                wordsList.innerHTML = wordsToShow
+                    .map(
+                        (word) => `
+                    <div class="word-item">
+                        <strong>${word.eng}</strong>
+                        <span>${word.pl}</span>
+                    </div>
+                `,
+                    )
+                    .join("");
+            }
+
+            function openWordsModal() {
+                const modal = document.getElementById("wordsModal");
+                renderWordsList();
+                modal.classList.add("is-open");
+                modal.setAttribute("aria-hidden", "false");
+            }
+
+            function closeWordsModal() {
+                const modal = document.getElementById("wordsModal");
+                modal.classList.remove("is-open");
+                modal.setAttribute("aria-hidden", "true");
+            }
+
+            async function handleAction() {
+                const btn = document.getElementById("mainBtn");
+                const feedback = document.getElementById("feedback");
+                const storyBox = document.getElementById("story");
+                const inputsContainer = document.getElementById("inputs");
+                const apiKey = getApiKey();
+
+                if (gameState === "START") {
+                    if (!apiKey) {
+                        alert("Aby wygenerować historię, podaj swój klucz Gemini API.");
+                        return;
+                    }
+
+                    const genAI = new GoogleGenAI({ apiKey });
+
+                    btn.disabled = true;
+                    storyBox.innerHTML =
+                        '<span class="loading">Gemini układa historię... ⏳</span>';
+                    inputsContainer.innerHTML = "";
+                    feedback.innerText = "";
+
+                    currentWords = [...vocabulary]
+                        .sort(() => 0.5 - Math.random())
+                        .slice(0, 3);
+
+                    const prompt = `Jesteś nauczycielem angielskiego. Stwórz krótką historię po polsku (max 3 zdania).
+            W historii muszą wystąpić te trzy pojęcia: "${currentWords[0].pl}", "${currentWords[1].pl}" i "${currentWords[2].pl}".
+            Zamiast tych słów wstaw dokładnie takie znaczniki: [LUKA1], [LUKA2], [LUKA3].
+            Ma być ciekawie i z sensem.`;
+
+                    try {
+                        const response = await genAI.models.generateContent({
+                            model: MODEL_NAME,
+                            contents: prompt,
+                        });
+                        const text = response.text;
+                        storyBox.innerHTML = renderStoryWithInputs(text);
+
+                        const firstInput = document.getElementById("ans-0");
+                        if (firstInput) {
+                            firstInput.focus();
+                        }
+
+                        gameState = "CHECK";
+                        btn.innerText = "Sprawdź odpowiedzi";
+                    } catch (error) {
+                        storyBox.innerHTML = `<span style="color: #fb7185">Błąd: ${error.message}. Sprawdź klucz API i połączenie internetowe.</span>`;
+                        console.error(error);
+                    }
+                    btn.disabled = false;
+                } else {
+                    checkAnswers();
+                }
+            }
+
+            function checkAnswers() {
+                let score = 0;
+                currentWords.forEach((word, i) => {
+                    const input = document.getElementById(`ans-${i}`);
+                    const userVal = input.value.trim().toLowerCase();
+                    const correctVal = word.eng.toLowerCase();
+
+                    if (userVal === correctVal) {
+                        input.style.borderColor = "#4ade80";
+                        input.style.backgroundColor = "rgba(74, 222, 128, 0.1)";
+                        score++;
+                    } else {
+                        input.style.borderColor = "#fb7185";
+                        input.style.backgroundColor =
+                            "rgba(251, 113, 133, 0.1)";
+                        input.value = `${userVal} -> ${word.eng}`;
+                    }
+                    input.disabled = true;
+                });
+
+                const feedback = document.getElementById("feedback");
+                if (score === 3) {
+                    feedback.innerText =
+                        "Idealnie! Wszystkie 3 słówka opanowane! 🎉";
+                    feedback.className = "feedback correct";
+                } else {
+                    feedback.innerText = `Wynik: ${score}/3. Zobacz poprawne odpowiedzi powyżej.`;
+                    feedback.className = "feedback wrong";
+                }
+
+                gameState = "START";
+                document.getElementById("mainBtn").innerText =
+                    "Generuj następną historię";
+            }
+
+            // Podpięcie eventu do przycisku (zamiast onclick w HTML)
+            document
+                .getElementById("mainBtn")
+                .addEventListener("click", handleAction);
+            document
+                .getElementById("wordsBtn")
+                .addEventListener("click", openWordsModal);
+            document
+                .getElementById("closeWordsBtn")
+                .addEventListener("click", closeWordsModal);
+            document.getElementById("wordsModal").addEventListener("click", (event) => {
+                if (event.target.id === "wordsModal") {
+                    closeWordsModal();
+                }
+            });
+        </script>
+    </body>
+</html>
